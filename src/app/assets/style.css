@@ -1,0 +1,127 @@
+/* Dash loads this file automatically because it is in the "assets" folder. */
+
+:root {
+  --ink: #1b2230;
+  --muted: #5b6474;
+  --line: #e2e6ed;
+  --surface: #ffffff;
+  --background: #f5f7fa;
+  --accent: #1b3a6b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--ink);
+  font-family: Inter, "Segoe UI", Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+}
+
+.page { max-width: 1180px; margin: 0 auto; padding: 32px 24px 48px; }
+
+/* Header */
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+.brand { color: var(--accent); font-weight: 700; }
+h1 { margin: 4px 0; font-size: 30px; line-height: 1.2; }
+header p { margin: 0; color: var(--muted); }
+
+/* Selectors */
+.controls { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end; margin: 28px 0 16px; }
+.control-label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--muted); }
+.choices {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  background: #e8ecf2;
+  border-radius: 9px;
+}
+.choices label.dash-options-list-option {
+  margin: 0;
+  color: var(--ink);
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.choices label.dash-options-list-option:hover { color: var(--accent); }
+.choices input { position: absolute; opacity: 0; }
+.choices label:has(input:checked) { background: var(--surface); font-weight: 600; }
+.choices label:has(input:focus-visible), button:focus-visible { outline: 2px solid var(--accent); }
+
+button {
+  padding: 9px 18px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover { background: #142c52; }
+
+/* Status banner: the word LIVE, CACHE... is always written, not only the colour */
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 20px;
+  padding: 10px 16px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.banner-live { background: #e3f5e8; color: #0b4a1c; }
+.banner-cache { background: #e6effb; color: #14396d; }
+.banner-sample { background: #fdf0d3; color: #5f4100; }
+.banner-unavailable { background: #fbe4e4; color: #7a1717; }
+
+/* No data: hide the empty cards, chart and table */
+#banner:has(.banner-unavailable) + div { display: none; }
+
+/* Cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.card {
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 4px solid;
+  border-radius: 10px;
+}
+.card-name { font-size: 14px; color: var(--muted); }
+.card-value { margin: 4px 0; font-size: 34px; font-weight: 700; line-height: 1.2; }
+.card-detail { font-size: 14px; }
+
+/* Chart and table */
+section {
+  margin-top: 20px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow-x: auto;
+}
+.reading { margin: 0 0 8px; font-size: 18px; font-weight: 600; }
+.note { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+h2 { margin: 0 0 12px; font-size: 18px; }
+.indicators { width: 100%; border-collapse: collapse; font-size: 15px; }
+.indicators th, .indicators td { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.indicators th { text-align: left; font-weight: 600; }
+.indicators thead th:not(:first-child), .indicators td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+footer { margin-top: 28px; font-size: 13px; color: var(--muted); }
+
+/* Phones */
+@media (max-width: 640px) {
+  .indicators { font-size: 13px; }
+  .indicators th, .indicators td { padding: 8px 4px; }
+  .page { padding: 20px 14px; }
+  header { flex-direction: column; }
+  h1 { font-size: 24px; }
+}
