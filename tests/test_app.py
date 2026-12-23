@@ -19,25 +19,26 @@ def test_home_page_answers():
 
 
 def test_sample_goes_through_the_whole_chain(store):
-    banner, cards, reading, figure, quality, table = callbacks.render(store, "1Y", "base_100", "en")
-    assert "SAMPLE" in str(banner)
-    assert len(cards) == 3
-    assert reading
-    assert [line.y[0] for line in figure.data] == [100, 100, 100]
-    assert "removed from the full history: 3" in quality
-    assert table is not None
+    blocks = callbacks.render(store, "1Y", "base_100", "en")
+    assert set(blocks) == set(callbacks.BLOCKS)
+    assert "SAMPLE" in str(blocks["banner"])
+    assert len(blocks["cards"]) == 3
+    assert [line.y[0] for line in blocks["chart"].data] == [100, 100, 100]
+    assert "2026-03-10 (BNP Paribas)" in blocks["quality"]  # the missing price is named
 
 
+@pytest.mark.parametrize("theme", ["light", "dark"])
 @pytest.mark.parametrize("lang", ["fr", "en"])
 @pytest.mark.parametrize("metric", ["base_100", "performance", "gap"])
 @pytest.mark.parametrize("period", ["1M", "3M", "6M", "1Y"])
-def test_every_combination_works(store, period, metric, lang):
-    figure = callbacks.render(store, period, metric, lang)[3]
-    assert len(figure.data) == (2 if metric == "gap" else 3)
+def test_every_combination_works(store, period, metric, lang, theme):
+    blocks = callbacks.render(store, period, metric, lang, theme)
+    assert len(blocks["chart"].data) == (2 if metric == "gap" else 3)
+    assert all(blocks.values())  # no block is empty
 
 
 def test_base_100_restarts_at_100_on_each_period(store):
-    figure = callbacks.render(store, "1M", "base_100", "en")[3]
+    figure = callbacks.render(store, "1M", "base_100", "en")["chart"]
     assert [line.y[0] for line in figure.data] == [100, 100, 100]
 
 
@@ -46,7 +47,14 @@ def test_unavailable_data_gives_a_message_and_no_number(monkeypatch):
         raise DataUnavailableError("no internet")
 
     monkeypatch.setattr(callbacks, "load_market", broken)
-    result = callbacks.render(callbacks.load_store("market"), "1Y", "base_100", "en")
-    assert "Data unavailable" in str(result[0])
-    assert result[1] == []
-    assert len(result[3].data) == 0
+    blocks = callbacks.render(callbacks.load_store("market"), "1Y", "base_100", "en")
+    assert "Data unavailable" in str(blocks["banner"])
+    assert blocks["cards"] is None
+    assert len(blocks["chart"].data) == 0
+
+
+def test_export_keeps_the_origin_of_the_data_in_the_file_name(store):
+    table, name = callbacks.export_table(store, "1Y")
+    assert name == "marketpulse_SAMPLE_2025-12-18_2026-12-18.csv"
+    assert table["CAC40_base_100"].iloc[0] == 100
+    assert not table.isna().any().any()
