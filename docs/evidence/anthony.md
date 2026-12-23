@@ -35,11 +35,4 @@ The first installation failed in my Codespace, because Python 3.12 was there wit
 ## Clean clone
 
 - Date and time of my test: 23/12/2026 a 11h45
-- Result of `bash scripts/check.sh`: 1/3 ruff check
-All checks passed!
-2/3 ruff format
-37 files already formatted
-3/3 pytest
-..................................................................................................................                                                      [100%]
-114 passed in 1.83s
-ALL CHECKS PASSED
+- Result of `bash scripts/check.sh`: 36 files already formatted, 114 passed, ALL CHECKS PASSED
