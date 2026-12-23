@@ -1,0 +1,14 @@
+# Settings of the two checking tools
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# E, F: errors. I: import order. B: common bugs. UP: modern Python.
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+# "." lets the tests write "from src.config import ..."
+pythonpath = ["."]
+testpaths = ["tests"]

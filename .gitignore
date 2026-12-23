@@ -1,0 +1,15 @@
+# Virtual environment: rebuilt by scripts/setup.sh, never shared
+.venv/
+
+# Python and tool caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Private settings and secrets must never reach GitHub
+.env
+
+# Prices downloaded from Yahoo stay on each computer.
+# The first "/" is important: without it Git would also ignore src/data.
+/data/cache/
