@@ -70,5 +70,3 @@ docs/               scope, financial notes, evidence
 ## Team
 
 Anthony (data, CI, integration), Sujiba (analytics, test data), Noufra (dashboard, texts, README).
-An AI assistant helped us to prepare the plan and the code. Each member tested, reviewed and can
-explain the work.
