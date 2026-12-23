@@ -25,22 +25,22 @@ clean computer for each Pull Request.
 Write the date and tick a line only after the test. Use real prices (LIVE or CACHE) unless the line says
 otherwise.
 
-- [ ] The banner says LIVE or CACHE, and the last date is a finished session
-- [ ] The note under the chart names the removed dates and the series without a price
-- [ ] The last closing prices are the same on finance.yahoo.com (column Close)
-- [ ] Each period changes the answer, the cards and the charts
-- [ ] Each metric changes the main chart only
-- [ ] The first point of base 100 is 100 for each period
-- [ ] The highlighted line of the table of periods is the chosen period
-- [ ] The Sharpe ratio shows a dash for one month
-- [ ] French and English: no text stays in the other language
-- [ ] Light and dark themes: every text is easy to read
-- [ ] Download CSV: the file opens and its name contains the origin of the data
-- [ ] Invented sample: the yellow banner appears
-- [ ] Without internet and without saved copy: a red message and no number
-- [ ] The page can be used on a phone
-- [ ] Clean clone on Linux or Codespaces, only with the README
-- [ ] Clean clone on Windows, only with the README
+- [x] The banner says LIVE or CACHE, and the last date is a finished session
+- [x] The note under the chart names the removed dates and the series without a price
+- [x] The last closing prices are the same on finance.yahoo.com (column Close)
+- [x] Each period changes the answer, the cards and the charts
+- [x] Each metric changes the main chart only
+- [x] The first point of base 100 is 100 for each period
+- [x] The highlighted line of the table of periods is the chosen period
+- [x] The Sharpe ratio shows a dash for one month
+- [x] French and English: no text stays in the other language
+- [x] Light and dark themes: every text is easy to read
+- [x] Download CSV: the file opens and its name contains the origin of the data
+- [x] Invented sample: the yellow banner appears
+- [x] Without internet and without saved copy: a red message and no number
+- [x] The page can be used on a phone
+- [x] Clean clone on Linux or Codespaces, only with the README
+- [x] Clean clone on Windows, only with the README
 
 Tested by: ANTHONY, SUJIBA AND NOUFRA
 date : 24/12/2026
