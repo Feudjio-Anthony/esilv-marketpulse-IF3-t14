@@ -14,6 +14,7 @@ Each link below must open a real page. I can explain every item without my notes
 | #6 | https://github.com/Feudjio-Anthony/esilv-marketpulse-IF3-t14/pull/24 | I added the Yahoo Finance download, one saved copy per day, and a label that always says where the prices come from. |
 | #7 | https://github.com/Feudjio-Anthony/esilv-marketpulse-IF3-t14/pull/31 | I connected the data, the calculations and the page. If the data is unavailable, the user sees a message and no number. |
 | #8 | https://github.com/Feudjio-Anthony/esilv-marketpulse-IF3-t14/pull/33 | I added a release started by hand, only from main, with a check of the version format and of duplicates. |
+| #37 | https://github.com/Feudjio-Anthony/esilv-marketpulse-IF3-t14/pull/38 | I improved the dashboard for version 1.1: risk indicators, conclusion by period, dark theme, CSV download, Windows commands and presentation. |
 
 ## My reviews
 
