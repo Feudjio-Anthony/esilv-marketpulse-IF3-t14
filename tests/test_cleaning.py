@@ -21,6 +21,7 @@ def test_missing_price_removes_the_date_for_the_three_series():
     assert raw.index[3] not in prices.index
     assert report.dates_removed == 1
     assert report.common_dates == 24
+    assert report.missing == {"2026-01-08": ["BNP"]}  # the user will know which price is missing
 
 
 def test_unaligned_series_keep_only_the_common_dates():

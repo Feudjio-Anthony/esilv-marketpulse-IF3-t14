@@ -4,8 +4,8 @@ import pandas as pd
 import pytest
 
 from src.analytics.comparison import (
+    banks_move_together,
     build_indicators,
-    max_drawdown,
     performance_gap,
     sector_reading,
 )
@@ -19,15 +19,12 @@ def test_gap_with_the_index(prices):
     assert gap.iloc[-1].tolist() == pytest.approx([0.10, -0.07])
 
 
-def test_max_drawdown(prices):
-    # BNP falls from 55 to 44: 44 / 55 - 1 = -20%
-    assert max_drawdown(prices)["BNP"] == pytest.approx(-0.20)
-
-
 def test_indicators(prices):
     table = build_indicators(prices)
     assert table.loc["gap", "CAC40"] == 0
     assert table.loc["performance", "BNP"] == pytest.approx(0.12)
+    assert table.loc["beta", "CAC40"] == pytest.approx(1)
+    assert table.loc["correlation", "CAC40"] == pytest.approx(1)
     assert table.loc["best_day", "BNP"] == pytest.approx(56 / 44 - 1)
     assert table.loc["worst_day", "GLE"] == pytest.approx(-0.05)
 
@@ -40,11 +37,25 @@ def test_volatility_is_zero_when_the_price_never_moves(prices):
 
 @pytest.mark.parametrize(
     ("bnp", "gle", "expected"),
-    [(0.1, 0.2, "both_above"), (-0.1, -0.2, "both_below"), (0.1, -0.2, "mixed")],
+    [
+        (0.1, 0.2, "both_above"),
+        (-0.1, -0.2, "both_below"),
+        (0.1, -0.2, "mixed"),
+        (0.005, -0.009, "both_close"),  # less than one point: no clear difference
+        (0.1, -0.009, "mixed"),
+    ],
 )
 def test_sector_reading(bnp, gle, expected):
     table = pd.DataFrame({"CAC40": [0.0], "BNP": [bnp], "GLE": [gle]}, index=["gap"])
     assert sector_reading(table) == expected
+
+
+def test_banks_move_together():
+    names = ["CAC40", "BNP", "GLE"]
+    linked = pd.DataFrame([[1, 0.79, 0.77], [0.79, 1, 0.85], [0.77, 0.85, 1]], names, names)
+    assert banks_move_together(linked)
+    linked.loc["BNP", "GLE"] = 0.5
+    assert not banks_move_together(linked)
 
 
 def test_period_counts_back_from_the_last_date():
