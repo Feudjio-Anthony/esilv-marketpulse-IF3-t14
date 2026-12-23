@@ -1,0 +1,10 @@
+# Libraries needed to run the application (exact versions = same result for everybody)
+dash==4.5.2
+numpy==2.5.5
+pandas==3.1.2
+plotly==7.2.0
+yfinance==1.9.0
+
+# Tools needed to check the code
+pytest==9.2.0
+ruff==0.17.8
