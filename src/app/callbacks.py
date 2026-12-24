@@ -4,17 +4,32 @@ A callback is a function that Dash runs when the user changes something.
 """
 
 import pandas as pd
-from dash import ALL, Dash, Input, Output, State, ctx
+from dash import ALL, Dash, Input, Output, State, ctx, dcc, no_update
 
-from src.analytics.comparison import build_indicators, performance_gap, sector_reading
+from src.analytics.comparison import (
+    banks_move_together,
+    build_indicators,
+    performance_gap,
+    sector_reading,
+)
 from src.analytics.period import select_period
-from src.analytics.returns import base_100, cumulative_performance
-from src.app.components import indicator_cards, indicator_table, status_banner
-from src.app.figures import comparison_figure, empty_figure
-from src.app.formatting import day
+from src.analytics.returns import base_100, cumulative_performance, daily_returns
+from src.analytics.risk import drawdown
+from src.analytics.summary import conclusion_by_period, monthly_returns
+from src.app import figures
+from src.app.components import (
+    indicator_cards,
+    indicator_table,
+    missing_text,
+    period_table,
+    status_banner,
+    verdict,
+)
+from src.app.formatting import day, ratio
 from src.app.i18n import t
 from src.app.layout import METRICS, SOURCES, options
-from src.config import PERIODS
+from src.app.theme import DEFAULT_THEME, THEMES
+from src.config import KEYS, PERIODS
 from src.data.cleaning import DataUnavailableError
 from src.data.loader import PARIS, load_market, load_sample
 
@@ -23,6 +38,22 @@ CALCULATIONS = {
     "base_100": base_100,
     "performance": cumulative_performance,
     "gap": performance_gap,
+}
+
+# Every block updated by render(): its name on the page and what is changed in it.
+BLOCKS = {
+    "banner": "children",
+    "verdict": "children",
+    "cards": "children",
+    "chart": "figure",
+    "quality": "children",
+    "periods": "children",
+    "risk_return": "figure",
+    "drawdown": "figure",
+    "correlation": "figure",
+    "correlation_reading": "children",
+    "monthly": "figure",
+    "table": "children",
 }
 
 
@@ -36,41 +67,70 @@ def load_store(source: str, force: bool = False) -> dict:
         "status": result.status,
         "downloaded_at": result.downloaded_at.isoformat() if result.downloaded_at else None,
         "problem": bool(result.problem),
-        "removed": result.report.dates_removed,
+        "missing": result.report.missing,
         "dates": [date.strftime("%Y-%m-%d") for date in result.prices.index],
         "prices": result.prices.to_dict("list"),
     }
 
 
-def render(store: dict, period: str, metric: str, lang: str) -> tuple:
-    """Build everything that is visible: banner, cards, sentence, chart, note, table."""
+def read_prices(store: dict) -> pd.DataFrame:
+    """Turn the values kept in the browser back into a table."""
+    return pd.DataFrame(store["prices"], index=pd.to_datetime(store["dates"]))[KEYS]
+
+
+def _download_date(store: dict, lang: str) -> str:
+    if not store["downloaded_at"]:
+        return ""  # the invented sample was never downloaded
+    moment = pd.Timestamp(store["downloaded_at"]).tz_convert(PARIS)
+    return f"{day(moment, lang)} {moment:%H:%M}"
+
+
+def render(store: dict, period: str, metric: str, lang: str, theme: str = DEFAULT_THEME) -> dict:
+    """Build every visible block. Without data, only the banner has a content."""
     if store["status"] == "UNAVAILABLE":
-        banner = status_banner("UNAVAILABLE", "", False, lang)
-        return banner, [], "", empty_figure(), "", None
+        empty = {
+            name: figures.empty_figure() if kind == "figure" else None
+            for name, kind in BLOCKS.items()
+        }
+        return empty | {"banner": status_banner("UNAVAILABLE", "", False, lang)}
 
-    prices = pd.DataFrame(store["prices"], index=pd.to_datetime(store["dates"]))
-    prices = select_period(prices, period)
+    history = read_prices(store)
+    prices = select_period(history, period)
     indicators = build_indicators(prices)
+    reading = sector_reading(indicators)
+    correlation = daily_returns(prices).corr()
 
-    date_text = ""
-    if store["downloaded_at"]:
-        moment = pd.Timestamp(store["downloaded_at"]).tz_convert(PARIS)
-        date_text = f"{day(moment, lang)} {moment:%H:%M}"
+    return {
+        "banner": status_banner(
+            store["status"], _download_date(store, lang), store["problem"], lang
+        ),
+        "verdict": verdict(indicators, reading, lang),
+        "cards": indicator_cards(indicators, prices, lang, theme),
+        "chart": figures.comparison_figure(CALCULATIONS[metric](prices), metric, lang, theme),
+        "quality": t("quality", lang).format(
+            start=day(prices.index[0], lang),
+            end=day(prices.index[-1], lang),
+            common=len(prices),
+            removed=missing_text(store["missing"], lang),
+        ),
+        "periods": period_table(conclusion_by_period(history), period, lang),
+        "risk_return": figures.risk_return_figure(indicators, lang, theme),
+        "drawdown": figures.drawdown_figure(drawdown(prices), lang, theme),
+        "correlation": figures.correlation_figure(correlation, lang, theme),
+        "correlation_reading": t(
+            "banks_together" if banks_move_together(correlation) else "banks_apart", lang
+        ).format(value=ratio(correlation.loc["BNP", "GLE"], lang)),
+        "monthly": figures.monthly_figure(monthly_returns(prices), lang, theme),
+        "table": indicator_table(indicators, lang),
+    }
 
-    quality = t("quality", lang).format(
-        start=day(prices.index[0], lang),
-        end=day(prices.index[-1], lang),
-        common=len(prices),
-        removed=store["removed"],
-    )
-    return (
-        status_banner(store["status"], date_text, store["problem"], lang),
-        indicator_cards(indicators, lang),
-        t(sector_reading(indicators), lang),
-        comparison_figure(CALCULATIONS[metric](prices), metric, lang),
-        quality,
-        indicator_table(indicators, lang),
-    )
+
+def export_table(store: dict, period: str) -> tuple[pd.DataFrame, str]:
+    """Prices and base 100, with a file name that keeps the origin of the data."""
+    prices = select_period(read_prices(store), period)
+    table = prices.join(base_100(prices).round(4).add_suffix("_base_100")).rename_axis("Date")
+    first, last = prices.index[0], prices.index[-1]
+    return table, f"marketpulse_{store['status']}_{first:%Y-%m-%d}_{last:%Y-%m-%d}.csv"
 
 
 def register_callbacks(app: Dash) -> None:
@@ -86,34 +146,49 @@ def register_callbacks(app: Dash) -> None:
         return load_store(source, force=ctx.triggered_id == "refresh")
 
     @app.callback(
-        Output("banner", "children"),
-        Output("cards", "children"),
-        Output("reading", "children"),
-        Output("chart", "figure"),
-        Output("quality", "children"),
-        Output("table", "children"),
+        [Output(name, kind) for name, kind in BLOCKS.items()],
         Input("store", "data"),
         Input("period", "value"),
         Input("metric", "value"),
         Input("lang", "value"),
+        Input("theme", "value"),
         prevent_initial_call=True,
     )
-    def on_any_choice(store, period, metric, lang):
-        return render(store or {"status": "UNAVAILABLE"}, period, metric, lang)
+    def on_any_choice(store, period, metric, lang, theme):
+        blocks = render(store or {"status": "UNAVAILABLE"}, period, metric, lang, theme)
+        return [blocks[name] for name in BLOCKS]
+
+    @app.callback(Output("app", "className"), Input("theme", "value"))
+    def on_theme(theme):
+        return f"app {theme}"
+
+    @app.callback(
+        Output("download", "data"),
+        Input("export", "n_clicks"),
+        State("store", "data"),
+        State("period", "value"),
+        prevent_initial_call=True,
+    )
+    def on_export(_clicks, store, period):
+        if not store or store["status"] == "UNAVAILABLE":
+            return no_update  # nothing to download
+        table, name = export_table(store, period)
+        return dcc.send_data_frame(table.to_csv, name)
 
     @app.callback(
         Output({"type": "text", "key": ALL}, "children"),
         Output("period", "options"),
         Output("metric", "options"),
         Output("source", "options"),
+        Output("theme", "options"),
         Input("lang", "value"),
         State({"type": "text", "key": ALL}, "id"),
     )
     def on_language(lang, ids):
-        texts = [t(item["key"], lang) for item in ids]
         return (
-            texts,
+            [t(item["key"], lang) for item in ids],
             options("period", PERIODS, lang),
             options("metric", METRICS, lang),
             options("source", SOURCES, lang),
+            options("theme", THEMES, lang),
         )

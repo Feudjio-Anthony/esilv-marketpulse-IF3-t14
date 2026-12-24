@@ -43,6 +43,8 @@ difference between the two banks is therefore easier to interpret. AAPL is not u
 
 - Chart with three curves: base 100, performance, and gap with the index.
 - For each series: performance, gap with the index, volatility, maximum drawdown, best and worst day.
+- Added in version 1.1 (optional in the brief): Sharpe ratio, beta, correlation, monthly performance,
+  conclusion by period, dark theme and CSV download.
 - Controls: period (1, 3, 6, 12 months), metric, data source, refresh, language FR/EN.
 - Clear message when the data is live, saved, invented or unavailable.
 
@@ -85,3 +87,16 @@ bash scripts/run.sh     # dashboard on http://127.0.0.1:8050
 
 External dependency: Yahoo Finance (unofficial access through yfinance).
 Excluded: price forecasts, investment advice, trading, dividends, Bloomberg, online deployment.
+
+## 10. Working method
+
+Anthony, referent of the team, saw this method in a company and decided to apply it to the project:
+Issue, branch, small commits, Pull Request, review, merge, then deletion of the branch. The deleted
+branches are listed with their Pull Requests in the [README](../README.md#every-branch-of-the-project).
+
+## 11. Versions
+
+| Version | Content |
+|---|---|
+| v1.0.0 | Complete common base: data, analytics, dashboard, tests, CI and documents |
+| v1.1.0 | More indicators and charts, conclusion by period, themes, CSV, Windows, presentation |

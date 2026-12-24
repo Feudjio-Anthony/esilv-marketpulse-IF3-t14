@@ -1,6 +1,6 @@
 """Cleans the raw prices and keeps only the dates shared by the three series."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import pandas as pd
 
@@ -20,6 +20,8 @@ class QualityReport:
     invalid_prices: int
     dates_removed: int
     common_dates: int
+    # For each removed date, the series without a price: {"2026-12-22": ["CAC40"]}
+    missing: dict[str, list[str]] = field(default_factory=dict)
 
 
 def normalise(raw: pd.DataFrame) -> tuple[pd.DataFrame, int, int]:
@@ -65,11 +67,17 @@ def clean_and_align(raw: pd.DataFrame) -> tuple[pd.DataFrame, QualityReport]:
             f"Only {len(aligned)} common dates, at least {MIN_COMMON_DATES} are needed"
         )
 
+    incomplete = prices[prices.isna().any(axis=1)]
+    missing = {
+        f"{date:%Y-%m-%d}": [key for key in KEYS if pd.isna(row[key])]
+        for date, row in incomplete.iterrows()
+    }
     report = QualityReport(
         rows_received=len(raw),
         duplicates_removed=duplicates,
         invalid_prices=invalid,
         dates_removed=len(prices) - len(aligned),
         common_dates=len(aligned),
+        missing=missing,
     )
     return aligned, report
